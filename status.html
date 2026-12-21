@@ -411,7 +411,7 @@ var bahtText=function(n){
     if(kind!=='booking'&&!isQuote) sec.appendChild(words);
     if(kind==='invoice'&&b.payStatus==='ไม่มัดจำ จ่ายเต็มหลังจบงาน'&&b.finishedAt) sec.appendChild(el('p',{class:'dnote',text:'เครดิต 7 วันหลังจบงาน · ครบกำหนดชำระ '+short(addDays(String(b.finishedAt).slice(0,10),7))}));
     if(b.docNote) sec.appendChild(el('p',{class:'dnote',text:'หมายเหตุ: '+b.docNote}));
-    if(b.seller.vatNote&&kind!=='booking') sec.appendChild(el('p',{class:'dnote',style:'color:var(--muted)',text:b.seller.vatNote}));
+    if(b.seller.vatNote&&kind!=='booking'&&(org||isQuote)) sec.appendChild(el('p',{class:'dnote',style:'color:var(--muted)',text:b.seller.vatNote}));
     if(org&&kind!=='booking') sec.appendChild(el('div',{class:'sign'},[ el('div',{},[el('div',{class:'ln',text:isQuote?'ผู้เสนอราคา':kind==='receipt'?'ผู้รับเงิน':'ผู้ส่งมอบงาน'}),el('div',{text:b.seller.signer?'('+b.seller.signer+')':'(................................................)'}),el('div',{text:'วันที่ ........./........./.........'})]),
       el('div',{},[el('div',{class:'ln',text:isQuote?'ผู้อนุมัติจ้าง':kind==='receipt'?'ผู้จ่ายเงิน':'ผู้ตรวจรับงาน'}),el('div',{text:'(................................................)'}),el('div',{text:'วันที่ ........./........./.........'})]) ]));
     var terms=termsNode(false); if((kind==='quote'&&!org)||kind==='booking') sec.appendChild(terms);

@@ -91,6 +91,14 @@
   .rp .sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0} .rp .sumgrid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px} .rp .sumgrid b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
   .rp .tw{overflow-x:auto}
   @media print{ @page{size:A4;margin:12mm} .rp{font-size:11px} .rp table{font-size:10px} .rp .tw{overflow:visible} .rp tr{break-inside:avoid} dialog{border:0;box-shadow:none;width:auto;max-width:none;padding:0} dialog::backdrop{display:none} .sheet{padding:0} }
+  .bdh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:16px 0 6px} .bdh b{font-size:15px} .bdh span{font-size:13px;color:var(--muted)}
+  .bdl{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+  .bdr{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line)} .bdr:first-child{border-top:0}
+  .bdr input{min-height:40px;border-color:transparent;background:transparent;padding:6px 8px} .bdr input:hover{border-color:var(--line)} .bdr input:focus{background:#fff}
+  .bdr.add{grid-template-columns:1fr auto} .bdr.add input{border-color:var(--line);background:#fff}
+  .bde{padding:12px;font-size:14px;color:var(--muted)}
+  .mini{min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:500;padding:0 12px;cursor:pointer;white-space:nowrap}
+  .mini:hover{border-color:var(--ink)} .mini.del{color:var(--bad);border-color:transparent;background:transparent} .mini.del:hover{border-color:var(--bad)}
   .blockrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
   .blockrow button{border:0;background:none;color:var(--bad);font:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
   .tabs.sub{background:transparent;padding:0;gap:6px;flex-wrap:nowrap}
@@ -334,15 +342,20 @@
       var bdS=d.backdrops.std.slice(), bdF=d.backdrops.full.slice(), bdBox=el('div'), outB=el('div');
       var fhSel=el('select',{'aria-label':'เหมาคิวกี่ชั่วโมงขึ้นไป'}); [2,3,4,5,6].forEach(function(h){ var o=el('option',{value:String(h),text:h+' ชั่วโมงขึ้นไป'}); if(h===d.backdrops.fullHours) o.selected=true; fhSel.appendChild(o); });
       var drawBd=function(){ bdBox.innerHTML='';
-        [['std',bdS,'ฉากมาตรฐาน (เลือกได้ทุกแพ็กเกจ)'],['full',bdF,'ฉากเพิ่มเติม (เฉพาะลูกค้าเหมาคิว)']].forEach(function(g){
-          var arr=g[1]; bdBox.appendChild(el('p',{class:'quote',style:'margin:10px 0 4px;font-weight:600',text:g[2]}));
-          if(!arr.length) bdBox.appendChild(el('div',{class:'quote',text:g[0]==='full'?'ยังไม่มี · ลูกค้าเหมาคิวยังระบุฉากที่ต้องการเองได้':'ยังไม่มี'}));
-          arr.forEach(function(x,i){ var nm=el('input',{type:'text',value:x,maxlength:60,'aria-label':'ชื่อฉาก'}); nm.oninput=function(){ arr[i]=nm.value; };
-            bdBox.appendChild(el('div',{class:'blockrow'},[ nm, el('div',{},[
-              el('button',{type:'button',text:g[0]==='std'?'ย้ายไปเหมาคิว':'ย้ายไปมาตรฐาน',onclick:function(){ var v=arr.splice(i,1)[0]; (g[0]==='std'?bdF:bdS).push(v); drawBd(); }}),
-              el('button',{type:'button',text:'ลบ',onclick:function(){ arr.splice(i,1); drawBd(); }}) ]) ])); });
-          var ni=el('input',{type:'text',maxlength:60,placeholder:'ชื่อฉากใหม่ เช่น ชมพูพาสเทล','aria-label':'ชื่อฉากใหม่'});
-          bdBox.appendChild(el('div',{class:'f'},[ el('label',{},[el('span',{text:'เพิ่มฉาก'}),ni]), el('div',{style:'align-self:end'},[ el('button',{class:'btn',type:'button',text:'เพิ่ม',onclick:function(){ var v=ni.value.trim(); if(v&&bdS.indexOf(v)<0&&bdF.indexOf(v)<0){ arr.push(v); drawBd(); } }}) ]) ])); }); };
+        [['std',bdS,'ฉากมาตรฐาน','เลือกได้ทุกแพ็กเกจ'],['full',bdF,'ฉากเพิ่มเติม','เฉพาะลูกค้าเหมาคิว']].forEach(function(g){
+          var arr=g[1], other=g[0]==='std'?bdF:bdS;
+          bdBox.appendChild(el('div',{class:'bdh'},[ el('b',{text:g[2]}), el('span',{text:g[3]+' · '+arr.length+' ฉาก'}) ]));
+          var list=el('div',{class:'bdl'});
+          if(!arr.length) list.appendChild(el('div',{class:'bde',text:g[0]==='full'?'ยังไม่มี ลูกค้าเหมาคิวยังพิมพ์ฉากที่ต้องการเองได้':'ยังไม่มี'}));
+          arr.forEach(function(x,i){ var nm=el('input',{type:'text',value:x,maxlength:60,'aria-label':'ชื่อฉาก '+x}); nm.oninput=function(){ arr[i]=nm.value; };
+            list.appendChild(el('div',{class:'bdr'},[ nm,
+              el('button',{type:'button',class:'mini',title:g[0]==='std'?'ย้ายไปกลุ่มเหมาคิว':'ย้ายไปกลุ่มมาตรฐาน',text:g[0]==='std'?'→ เหมาคิว':'→ มาตรฐาน',onclick:function(){ other.push(arr.splice(i,1)[0]); drawBd(); }}),
+              el('button',{type:'button',class:'mini del','aria-label':'ลบฉาก '+x,text:'ลบ',onclick:function(){ arr.splice(i,1); drawBd(); }}) ])); });
+          var ni=el('input',{type:'text',maxlength:60,placeholder:'เพิ่มฉาก เช่น ชมพูพาสเทล','aria-label':'ชื่อฉากใหม่ ('+g[2]+')'});
+          var add=function(){ var v=ni.value.trim(); if(!v) return; if(bdS.indexOf(v)>=0||bdF.indexOf(v)>=0){ ni.setCustomValidity('มีฉากนี้แล้ว'); ni.reportValidity(); return; } arr.push(v); drawBd(); };
+          ni.oninput=function(){ ni.setCustomValidity(''); }; ni.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); add(); } };
+          list.appendChild(el('div',{class:'bdr add'},[ ni, el('button',{type:'button',class:'mini',text:'+ เพิ่ม',onclick:add}) ]));
+          bdBox.appendChild(list); }); };
       var saveBd=el('button',{class:'btn primary',type:'button',text:'บันทึกฉาก'});
       saveBd.onclick=function(){ saveBd.disabled=true; outB.innerHTML='';
         api('adminBackdrops',S.token,{std:bdS.map(function(x){ return x.trim(); }),full:bdF.map(function(x){ return x.trim(); }),fullHours:+fhSel.value}).then(function(r){ saveBd.disabled=false; d.backdrops=r; bdS=r.std.slice(); bdF=r.full.slice(); drawBd(); outB.appendChild(el('div',{class:'msg ok',text:'บันทึกแล้ว หน้าจองของลูกค้าอัปเดตภายในไม่กี่นาที'})); })
@@ -551,7 +564,7 @@
     else if(rc) n.appendChild(el('div',{class:'paid'},[ el('b',{text:'ได้รับชำระเงินครบแล้ว'}), el('span',{text:baht(wht?d.grand-wht:d.grand)+(d.paidAt?' · '+thFull(d.paidAt):'')}) ]));
     if(inv&&d.payStatus==='ไม่มัดจำ จ่ายเต็มหลังจบงาน'&&d.finishedAt){ var fp=String(d.finishedAt).slice(0,10).split('-'), dueD=new Date(Date.UTC(+fp[0],+fp[1]-1,+fp[2]+7)).toISOString().slice(0,10); n.appendChild(el('p',{class:'dnote',text:'เครดิต 7 วันหลังจบงาน · ครบกำหนดชำระ '+thFull(dueD)})); }
     if(d.docNote) n.appendChild(el('p',{class:'dnote',text:'หมายเหตุ: '+d.docNote}));
-    if(d.seller.vatNote) n.appendChild(el('p',{class:'mut',text:d.seller.vatNote}));
+    if(d.seller.vatNote&&(org||qt)) n.appendChild(el('p',{class:'mut',text:d.seller.vatNote}));   // แจ้งสถานะบุคคลธรรมดาเฉพาะใบเสนอราคาและเอกสารในนามหน่วยงาน
     if(!qt&&d.fileLink) n.appendChild(el('p',{class:'mut',text:'ลิงก์ไฟล์งาน: '+d.fileLink}));
     if(org||qt){ var sg=function(t1,name){ return el('div',{},[el('div',{class:'ln',text:t1}),el('div',{text:name?'('+name+')':'(................................................)'}),el('div',{text:'วันที่ ........./........./.........'})]); };
       n.appendChild(el('div',{class:'sign'},[ sg(qt?'ผู้เสนอราคา':rc?'ผู้รับเงิน':'ผู้ส่งมอบงาน',qt?d.seller.signer:(d.seller.person||d.seller.signer)), sg(qt?'ผู้อนุมัติจ้าง':rc?'ผู้จ่ายเงิน':'ผู้ตรวจรับงาน','') ])); }
